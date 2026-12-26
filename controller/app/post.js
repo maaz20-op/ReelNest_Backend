@@ -12,7 +12,7 @@ const ApiError = require("../../utils/apiError.js");
 module.exports.uploadPost = async function (req) {
   try {
     let { AIimg } = req.body;
-    console.log(req.body);
+    console.log(req.body, req.file);
 
     if (!req.body.title) throw ApiError(404, "Post Title is Missing!");
     let user = await userModel.findOne({
@@ -26,7 +26,7 @@ module.exports.uploadPost = async function (req) {
     let folderName;
     let AiImgUrl;
 
-    if (req?.file && !AIimg) {
+    if (req?.file?.path) {
       file = req.file;
 
       type = file.mimetype.startsWith("video/") ? "video" : "image";
@@ -47,15 +47,15 @@ module.exports.uploadPost = async function (req) {
       ? file.path.replace("/upload/", "/upload/q_auto:best,f_auto/")
       : AiImgUrl?.secure_url.replace("/upload/", "/upload/q_auto:best,f_auto/");
 
-    // let post = await postModel.create({
-    //   mediaUrl: optimizeUrl,
-    //   mediaType: type,
-    //   user: user._id,
-    //   postdata: req.body.title,
-    // });
+    let post = await postModel.create({
+      mediaUrl: optimizeUrl,
+      mediaType: type,
+      user: user._id,
+      postdata: req.body.title,
+    });
 
-    // user.post.push(post._id);
-    // await user.save();
+    user.post.push(post._id);
+    await user.save();
     console.log(optimizeUrl, file);
 
     return ["success", user];

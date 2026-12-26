@@ -8,14 +8,14 @@ module.exports.generateAiImage = async function (req) {
   try {
     let { prompt } = req.body;
     if (!prompt) throw new Error("please give a Prompt for a Image!");
-
+    console.log(prompt);
     const hf = new HfInference(process.env.HUGGING_FACE_API_KEY);
     let imgResult = await hf.textToImage({
       model: "stabilityai/stable-diffusion-xl-base-1.0",
       inputs: prompt,
       parameters: { width: 576, height: 1024 },
     });
-
+    console.log("hf", hf);
     const arrayBuffer = await imgResult.arrayBuffer();
     const base64 = Buffer.from(arrayBuffer).toString("base64");
     const base64Image = `data:image/png;base64,${base64}`;
@@ -26,7 +26,7 @@ module.exports.generateAiImage = async function (req) {
       resource_type: "image",
       allowed_formats: ["png", "jpg", "jpeg"],
     });
-
+    conseole.log(uploadRes);
     let optimizedUrl = uploadRes.secure_url?.replace(
       "/upload/",
       "/upload/q_auto,f_auto/",
